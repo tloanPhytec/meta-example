@@ -1,0 +1,28 @@
+From 98202dea39580ccf683322b043e61ec9ae97bdc6 Mon Sep 17 00:00:00 2001
+From: MadelynBrown <mtreloar@phytec.com>
+Date: Wed, 2 Dec 2026 18:42:26 +0000
+Subject: [PATCH] arm64: dts: ti: phyboard-lyra: disable SD high-speed on
+ sdhci1
+
+Upstream-Status: Inappropriate [board specific workaround]
+
+---
+ arch/arm64/boot/dts/ti/k3-am625-phyboard-lyra-rdk.dts | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/ti/k3-am625-phyboard-lyra-rdk.dts b/arch/arm64/boot/dts/ti/k3-am625-phyboard-lyra-rdk.dts
+index 4fa5efdff..e8f6cce28 100644
+--- a/arch/arm64/boot/dts/ti/k3-am625-phyboard-lyra-rdk.dts
++++ b/arch/arm64/boot/dts/ti/k3-am625-phyboard-lyra-rdk.dts
+@@ -16,3 +16,8 @@ / {
+ 		     "phytec,am62-phycore-som", "ti,am625";
+ 	model = "PHYTEC phyBOARD-Lyra AM625";
+ };
++
++&sdhci1 {
++	max-frequency = <25000000>;
++	sdhci-caps-mask = <0x00000007 0x00200000>;
++};
+-- 
+2.34.1
+
