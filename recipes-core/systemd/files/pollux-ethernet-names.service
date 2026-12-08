@@ -1,0 +1,16 @@
+[Unit]
+Description=Assign correct Ethernet names for the Pollux ports
+After=systemd-udevd.service
+Before=systemd-networkd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=20s
+ExecStart=udevadm wait --timeout=15 /sys/class/net/ethernet0 /sys/class/net/ethernet1
+ExecStart=/bin/sh -c 'test ! -e /sys/class/net/eth0 && test ! -e /sys/class/net/eth1'
+ExecStart=ip link set dev ethernet0 name eth0
+ExecStart=ip link set dev ethernet1 name eth1
+
+[Install]
+WantedBy=systemd-networkd.service
