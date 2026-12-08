@@ -15,7 +15,7 @@ cd $BUILDDIR/../sources
 Clone this repo and branch:
 
 ```bash
-git clone [https://github.com/tloanPhytec/meta-example.git](https://github.com/tloanPhytec/meta-example.git) -b am62x-wrynose-disable-sd-hs
+git clone https://github.com/tloanPhytec/meta-example.git -b am62x-wrynose-disable-sd-hs
 ```
 
 Enable the layer in your build:
