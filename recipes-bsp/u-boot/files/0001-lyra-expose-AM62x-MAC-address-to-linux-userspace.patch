@@ -1,0 +1,69 @@
+From 6eecf9cb116bd6440ec5c8edacf27b1867bddbf3 Mon Sep 17 00:00:00 2001
+From: tloan <tloan@phytec.com>
+Date: Wed, 9 Dec 2026 00:00:07 +0000
+Subject: [PATCH] lyra: expose AM62x MAC address to linux userspace
+
+useful for confirming Soc MAC address (stored in efuses) when network support is ommited
+
+Upstream-Status: Pending
+Signed-off-by: tloan <tloan@phytec.com>
+---
+ board/phytec/common/k3/board.c | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/board/phytec/common/k3/board.c b/board/phytec/common/k3/board.c
+index 33a779be..cd75c5da 100644
+--- a/board/phytec/common/k3/board.c
++++ b/board/phytec/common/k3/board.c
+@@ -12,6 +12,7 @@
+ #include <spl.h>
+ #include <malloc.h>
+ #include <asm/arch/hardware.h>
++#include <asm/io.h>
+ 
+ #include "../am6_som_detection.h"
+ 
+@@ -287,6 +288,30 @@ fixup_error:
+ 	goto cleanup;
+ }
+ 
++#define AM62X_MAC_ID_LO	0x43000200
++#define AM62X_MAC_ID_HI	0x43000204
++
++static void phytec_am62x_export_mac(void *blob)
++{
++	u32 low = readl(AM62X_MAC_ID_LO);
++	u32 high = readl(AM62X_MAC_ID_HI);
++	u8 mac[] = { high >> 8, high, low >> 24, low >> 16, low >> 8, low };
++	int chosen, ret;
++
++	if ((!low && !(high & 0xffff)) || (mac[0] & 1))
++		return;
++
++	chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
++	if (chosen < 0) {
++		pr_err("Cannot find or add /chosen: %s\n", fdt_strerror(chosen));
++		return;
++	}
++
++	ret = fdt_setprop(blob, chosen, "phytec,efuse-mac-address", mac, sizeof(mac));
++	if (ret)
++		pr_err("Cannot export MAC eFuse to Linux: %s\n", fdt_strerror(ret));
++}
++
+ int ft_board_setup(void *blob, struct bd_info *bd)
+ {
+ 	struct phytec_eeprom_data data;
+@@ -295,6 +320,9 @@ int ft_board_setup(void *blob, struct bd_info *bd)
+ 	fdt_apply_som_overlays(blob);
+ 	fdt_copy_fixed_partitions(blob);
+ 
++	if (IS_ENABLED(CONFIG_TARGET_PHYCORE_AM62X_A53))
++		phytec_am62x_export_mac(blob);
++
+ 	ret = phytec_eeprom_data_setup(&data, CONFIG_PHYTEC_EEPROM_BUS, EEPROM_ADDR);
+ 	if (ret || !data.valid)
+ 		return 0;
+-- 
+2.53.0
+
