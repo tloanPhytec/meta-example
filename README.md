@@ -14,7 +14,7 @@ Navigate to your BSP's sources directory:
 cd $BUILDDIR/../sources
 ```
 
-Clone this repo and branch, and it's dependency meta-layer:
+Clone this repo and branch:
 
 ```sh
 git clone https://github.com/tloanPhytec/meta-example.git -b 8mp-scarthgap-eth0eth1-FIX
