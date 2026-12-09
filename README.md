@@ -34,7 +34,7 @@ DISTRO=ampliphy MACHINE=phyboard-lyra-am62xx-3 bitbake phytec-qt6demo-image
 
 Use the resulting image to boot your phyBOARD-Lyra
 
-## Service Verification on the target
+## Verification on the target
 
 Use the following command in Linux userspace to confirm the MAC ID burned to efuses (which is normally used for eth0):
 
